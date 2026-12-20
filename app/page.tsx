@@ -98,8 +98,8 @@ export default function Home() {
           </div>
 
           <p className="mt-3 text-xs text-[var(--ink-soft)]">
-            Lieux reels (POI + bornes de recharge via TomTom Maps) disponibles pour : {availableCities.join(", ")}. Cout et duree de visite restent estimes. La meteo fonctionne pour
-            n&apos;importe quelle ville reelle.
+            Donnees de demonstration, relevees via TomTom Maps le 20/09/2026, disponibles pour : {availableCities.join(", ")}.
+            Les prix, horaires et disponibilites ne sont pas verifies en direct. La meteo utilise Open-Meteo.
           </p>
 
           <div className="mt-6">
@@ -146,7 +146,7 @@ export default function Home() {
               ))}
             </div>
             <p className="mt-2 text-xs text-[var(--ink-soft)]">
-              Les etapes de recharge ne sont proposees que si vous vous deplacez en voiture electrique.
+              Le moteur filtre les deplacements connus selon votre mode. Les trajets entre lieux et le retour ne sont pas calcules.
             </p>
           </div>
 

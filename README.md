@@ -4,9 +4,9 @@ Scaffold V1 : transforme un temps disponible + une ville en scenario de sortie c
 
 ## Ce qui est reel dans ce scaffold
 
-- **Moteur de scenario** (`lib/scenario-engine.ts`) : compose une suite d'etapes faisables dans le temps disponible moins une marge de securite de retour (~18%), pondere par le mode (equilibre/economique). Ne fabrique jamais une etape : si rien ne rentre, retourne `feasible: false` avec une raison explicite.
+- **Moteur de scenario** (`lib/scenario-engine.ts`) : compose une suite indicative d'etapes dont les durees estimees tiennent dans le temps disponible moins une marge (~18%), pondere par le mode (equilibre/economique). Les deplacements ne sont retenus que s'ils correspondent explicitement au mode de transport. Ne fabrique jamais une etape : si rien ne rentre, retourne `feasible: false` avec une raison explicite. Le retour et les trajets entre lieux ne sont pas calcules ; la faisabilite reelle n'est pas garantie.
 - **Meteo live reelle** (`lib/weather.ts`) : geocodage + prevision via l'API publique Open-Meteo, sans cle API. C'est le seul connecteur reellement branche pour l'instant.
-- **Donnees POI** (`lib/demo-data.ts`) : jeu de demonstration pour Paris et Lyon, clairement etiquete comme tel, a remplacer par un vrai connecteur (ex. OpenStreetMap Overpass, prix-carburants.gouv.fr, data.gouv.fr) avant tout usage reel.
+- **Donnees POI** (`lib/demo-data.ts`) : jeu de demonstration pour Paris et Lyon issu d'un releve du 20/09/2026, clairement etiquete comme tel (aucune verification live des lieux, prix ou horaires), a remplacer par un vrai connecteur (ex. OpenStreetMap Overpass, prix-carburants.gouv.fr, data.gouv.fr) avant tout usage reel.
 
 ## Prochaine etape technique
 
