@@ -1,6 +1,6 @@
 "use client"
 
-import { Cloud, MapPin, Wallet, Clock, ShieldCheck, Sparkles } from "lucide-react"
+import { Cloud, Wallet, Clock, ShieldCheck, Sparkles } from "lucide-react"
 import type { ScenarioResult } from "@/lib/scenario-engine"
 import type { WeatherResult } from "@/lib/weather"
 
@@ -29,7 +29,7 @@ export function ScenarioResults({ result, weather, weatherError }: { result: Sce
   if (!result.feasible) {
     return (
       <div className="border border-[var(--coral)]/40 bg-[var(--coral)]/10 p-6 text-sm text-[var(--ink)]">
-        <p className="font-semibold">Aucun scenario ne rentre dans ce temps.</p>
+        <p className="font-semibold">Aucun scenario indicatif disponible.</p>
         <p className="mt-1">{result.reason}</p>
       </div>
     )
@@ -48,10 +48,10 @@ export function ScenarioResults({ result, weather, weatherError }: { result: Sce
       <div className="bg-[var(--ticket)] p-5">
         <div className="flex flex-wrap items-center gap-4">
           <div className="font-board flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
-            <Wallet size={15} style={{ color: "var(--harbor)" }} /> {result.totalCost.toFixed(2)} EUR
+            <Wallet size={15} style={{ color: "var(--harbor)" }} /> {result.totalCost.toFixed(2)} EUR (estimes)
           </div>
           <div className="font-board flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
-            <Clock size={15} style={{ color: "var(--coral)" }} /> {result.totalDurationMinutes} / {result.availableMinutes} min
+            <Clock size={15} style={{ color: "var(--coral)" }} /> {result.totalDurationMinutes} / {result.availableMinutes} min (estimes)
           </div>
           {weather && (
             <div className="font-board flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
@@ -64,7 +64,7 @@ export function ScenarioResults({ result, weather, weatherError }: { result: Sce
           <div className="h-full bg-[var(--coral)] transition-all" style={{ width: `${usedRatio}%` }} />
         </div>
         <p className="mt-2 text-xs text-[var(--ink-soft)]">
-          Marge de securite reservee pour le retour : {result.marginMinutes} min.
+          Marge indicative : {result.marginMinutes} min. Le total estime ne couvre que les etapes retenues ; les trajets entre lieux et le retour ne sont pas calcules.
         </p>
       </div>
 
@@ -80,8 +80,8 @@ export function ScenarioResults({ result, weather, weatherError }: { result: Sce
                 <span className="font-board border border-[var(--ticket-line)] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[var(--ink-soft)]">{TYPE_LABEL[step.type]}</span>
               </div>
               <div className="font-board mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[var(--ink-soft)]">
-                <span>{step.durationMinutes} min</span>
-                <span>{step.cost > 0 ? `${step.cost.toFixed(2)} EUR` : "Gratuit"}</span>
+                <span>{step.durationMinutes} min estimees</span>
+                <span>{step.cost.toFixed(2)} EUR estimes</span>
                 <span className="inline-flex items-center gap-1 font-medium" style={{ color: LEVEL_COLOR[step.source.level] }}>
                   <ShieldCheck size={12} /> {LEVEL_LABEL[step.source.level]} - {step.source.name}
                 </span>
@@ -95,10 +95,10 @@ export function ScenarioResults({ result, weather, weatherError }: { result: Sce
         <p className="mb-1 flex items-center gap-1.5 font-semibold text-[var(--ticket)]">
           <Sparkles size={13} /> Comment ce scenario est construit ?
         </p>
-        Le moteur choisit uniquement parmi les etapes disponibles pour la ville selectionnee et ne fabrique jamais un
-        prix, un horaire ou une disponibilite absent de la source. Les lieux et bornes de recharge ci-dessus
-        proviennent d&rsquo;une recherche live TomTom Maps ; la meteo provient d&rsquo;Open-Meteo. Le cout et la duree de
-        visite restent des estimations tant qu&rsquo;une source de prix dediee n&rsquo;est pas branchee.
+        Le moteur compose une suggestion a partir des donnees de demonstration TomTom Maps relevees le 20/09/2026.
+        Ces donnees ne sont pas actualisees en direct. Les couts et les durees sont des estimations, y compris les
+        les couts a 0 EUR. Seule la meteo provient d&rsquo;un connecteur live Open-Meteo.
+        Verifiez les trajets, horaires, tarifs et disponibilites avant de partir.
       </div>
     </div>
   )

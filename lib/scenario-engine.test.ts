@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { analyzeScenario } from "./scenario-engine"
-import { DEMO_CITIES, getCandidatesForCity } from "./demo-data"
+import { DEMO_CITIES, getCandidatesForCity, type CandidateStep } from "./demo-data"
 
 describe("analyzeScenario - Paris, 2h, sans vehicule electrique", () => {
   const input = { durationMinutes: 120, city: "Paris", mode: "equilibre" as const, transportMode: "pied" as const }
@@ -75,7 +75,7 @@ describe("analyzeScenario - differenciation reelle des modes", () => {
   const candidates = [
     { name: "Activite gratuite A", type: "activite" as const, durationMinutes: 30, cost: 0, source: { name: "test", level: 3 as const } },
     { name: "Activite gratuite B", type: "activite" as const, durationMinutes: 30, cost: 0, source: { name: "test", level: 3 as const } },
-    { name: "Trajet couteux", type: "deplacement" as const, durationMinutes: 10, cost: 5, source: { name: "test", level: 3 as const } },
+    { name: "Trajet couteux", type: "deplacement" as const, transportMode: "pied" as const, durationMinutes: 10, cost: 5, source: { name: "test", level: 3 as const } },
     { name: "Repas", type: "repas" as const, durationMinutes: 30, cost: 10, source: { name: "test", level: 3 as const } },
   ]
   const base = { durationMinutes: 120, city: "VilleTest", transportMode: "pied" as const }
@@ -95,5 +95,59 @@ describe("analyzeScenario - differenciation reelle des modes", () => {
     const economique = analyzeScenario({ ...base, mode: "economique" }, candidates)
     const equilibre = analyzeScenario({ ...base, mode: "equilibre" }, candidates)
     expect(economique.totalCost).not.toBe(equilibre.totalCost)
+  })
+})
+
+describe("analyzeScenario - compatibilite explicite des deplacements", () => {
+  for (const city of ["Paris", "Lyon"] as const) {
+    for (const transportMode of ["pied", "transports", "electrique"] as const) {
+      it(`${city} / ${transportMode}: ne retient que les deplacements du mode choisi`, () => {
+        const result = analyzeScenario(
+          { durationMinutes: 480, city, mode: "equilibre", transportMode },
+          DEMO_CITIES[city]
+        )
+        expect(result.feasible).toBe(true)
+        const movements = result.steps.filter((step) => step.type === "deplacement")
+        expect(movements).toHaveLength(transportMode === "transports" ? 1 : 0)
+        expect(movements.every((step) => step.transportMode === transportMode)).toBe(true)
+        expect(result.steps.some((step) => step.type === "pause")).toBe(transportMode === "electrique")
+      })
+    }
+  }
+
+  it("refuse un deplacement non renseigne, meme si le temps et le cout seraient compatibles", () => {
+    // Simule une future source externe non conforme : le moteur doit refuser ce trajet.
+    const candidates = [{
+      name: "Trajet inconnu",
+      type: "deplacement",
+      durationMinutes: 10,
+      cost: 0,
+      source: { name: "test", level: 3 },
+    }] as unknown as CandidateStep[]
+    const result = analyzeScenario(
+      { durationMinutes: 60, city: "VilleTest", mode: "economique", transportMode: "pied" },
+      candidates
+    )
+    expect(result.feasible).toBe(false)
+    expect(result.steps).toHaveLength(0)
+    expect(result.reason).toBeTruthy()
+  })
+
+  it("accepte une future etape de marche explicitement sourcee", () => {
+    const candidates: CandidateStep[] = [{
+      name: "Trajet a pied",
+      type: "deplacement",
+      transportMode: "pied",
+      durationMinutes: 10,
+      cost: 0,
+      source: { name: "test", level: 3 },
+    }]
+    const result = analyzeScenario(
+      { durationMinutes: 60, city: "VilleTest", mode: "equilibre", transportMode: "pied" },
+      candidates
+    )
+    expect(result.steps).toHaveLength(1)
+    expect(result.steps[0].name).toBe("Trajet a pied")
+    expect(result.totalDurationMinutes).toBe(10)
   })
 })

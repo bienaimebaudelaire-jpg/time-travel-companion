@@ -1,8 +1,8 @@
-import type { CandidateStep, StepType } from "./demo-data"
+import type { CandidateStep, StepType, TransportMode } from "./demo-data"
 
 export type ScenarioMode = "equilibre" | "economique"
 
-export type TransportMode = "pied" | "transports" | "electrique"
+export type { TransportMode } from "./demo-data"
 
 export type ScenarioStep = CandidateStep & { order: number }
 
@@ -17,12 +17,14 @@ export type ScenarioResult = {
   warning?: string
 }
 
-const SAFETY_MARGIN_RATIO = 0.18 // reserve ~18% of the available time for the return trip / unexpected delays
+const SAFETY_MARGIN_RATIO = 0.18 // reserve ~18% for unexpected delays; this is not a calculated return trip
 
 // A "pause" candidate in the demo data is always an EV charging stop (see lib/demo-data.ts):
 // only relevant if the user actually travels by electric car.
 function isStepCompatible(step: CandidateStep, transportMode: TransportMode): boolean {
-  if (step.type === "pause") return transportMode === "electrique"
+  if (step.type === "pause") return transportMode === "electrique" && step.transportMode === transportMode
+  // Refuser tout trajet dont le mode n'est pas explicitement compatible.
+  if (step.type === "deplacement") return step.transportMode === transportMode
   return true
 }
 
@@ -45,7 +47,8 @@ function scoreStep(step: CandidateStep, mode: ScenarioMode): number {
 }
 
 /**
- * Composes a realistic, feasible scenario out of candidate steps.
+ * Composes an indicative scenario that fits the sum of estimated candidate durations.
+ * Feasibility is relative to that estimate only; inter-step routes, opening hours and return are not verified.
  * Never fabricates a step or a duration/cost that is not present in the candidate list:
  * if nothing fits, it returns feasible=false with an explicit reason rather than forcing a plan.
  */

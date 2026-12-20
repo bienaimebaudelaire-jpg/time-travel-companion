@@ -3,7 +3,7 @@ import "./globals.css"
 
 export const metadata: Metadata = {
   title: "Time & Travel Companion",
-  description: "Transforme ton temps libre en scenario de sortie realisable.",
+  description: "Transforme ton temps libre en suggestion de sortie indicative.",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
